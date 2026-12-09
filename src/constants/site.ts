@@ -1,9 +1,9 @@
 export const SITE_CONFIG = {
   name: "EduEpic",
-  domain: "https://www.eduepic.com",
+  domain: "https://www.eduepic.xyz",
   description:
-    "EduEpic is a multilingual knowledge platform delivering high-quality articles on technology, education, lifestyle and business — available in 9 languages.",
-  logo: "/logo.svg",
+    "Fully funded scholarships, admission guides and student visa tips for international students, with eligibility, deadlines and step-by-step apply guides.",
+  logo: "/logo2.png",
   twitterHandle: "@eduepic",
   socials: {
     facebook: "https://facebook.com/eduepic",
@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   },
   gaId: "G-XXXXXXXXXX",
   gtmId: "GTM-XXXXXXX",
-  adsenseId: "ca-pub-XXXXXXXXXXXXXXXX",
+  adsenseId: "ca-pub-4546001800060623",
 };
 
 export const API_BASE_URL =

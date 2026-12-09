@@ -13,8 +13,44 @@
       "destination": "https://api.eduepic.xyz/rss.xml"
     },
     {
+      "source": "/blog/:slug",
+      "destination": "/api/render?slug=:slug"
+    },
+    {
+      "source": "/",
+      "destination": "/api/render?path=/"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/render?path=/blog"
+    },
+    {
+      "source": "/categories",
+      "destination": "/api/render?path=/categories"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/render?path=/about"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/render?path=/contact"
+    },
+    {
+      "source": "/faq",
+      "destination": "/api/render?path=/faq"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/render?path=/privacy"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/render?path=/terms"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

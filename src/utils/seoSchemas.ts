@@ -1,13 +1,18 @@
 import { SITE_CONFIG } from "../constants/site";
 import { BlogPost } from "../types/blog";
 
+/** Absolute URL for images that may already be absolute (e.g. Cloudinary). */
+const absoluteUrl = (url?: string) => {
+  if (!url) return `${SITE_CONFIG.domain}${SITE_CONFIG.logo}`;
+  return /^https?:\/\//.test(url) ? url : `${SITE_CONFIG.domain}${url}`;
+};
+
 export const organizationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   name: SITE_CONFIG.name,
   url: SITE_CONFIG.domain,
   logo: `${SITE_CONFIG.domain}${SITE_CONFIG.logo}`,
-  sameAs: Object.values(SITE_CONFIG.socials),
 });
 
 export const websiteSchema = () => ({
@@ -35,10 +40,10 @@ export const breadcrumbSchema = (items: { name: string; url: string }[]) => ({
 
 export const articleSchema = (blog: BlogPost, title: string, description: string, url: string) => ({
   "@context": "https://schema.org",
-  "@type": "Article",
+  "@type": "BlogPosting",
   headline: title,
   description,
-  image: `${SITE_CONFIG.domain}${blog.featuredImage}`,
+  image: absoluteUrl(blog.featuredImage),
   datePublished: blog.publishedAt,
   dateModified: blog.updatedAt,
   author: {
