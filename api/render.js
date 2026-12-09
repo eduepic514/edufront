@@ -15,6 +15,10 @@
  * Unknown blog slugs return HTTP 404 (instead of a "soft 404" with 200).
  */
 
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import embeddedShell from "./_shell.js";
+
 const SITE_URL = "https://www.eduepic.xyz";
 const SITE_NAME = "EduEpic";
 const API_BASE = (
@@ -108,12 +112,39 @@ const getEnglish = (blog) => {
 };
 
 let templateCache = null;
-const getTemplate = async (origin) => {
+
+/** A real SPA shell, not an auth/login page from Vercel Deployment Protection. */
+const isValidShell = (html) =>
+  typeof html === "string" && /<div id="root">\s*<\/div>/.test(html) && html.includes("/assets/");
+
+/**
+ * Load the built SPA shell. Never fetch it from the request host: on Vercel
+ * that host can be a protected *.vercel.app deployment URL, which answers
+ * with the Vercel login page instead of our HTML.
+ *  1. the shell embedded at build time (api/_shell.js)
+ *  2. dist/app.html bundled with the function (vercel.json includeFiles)
+ *  3. the public production domain
+ */
+const getTemplate = async () => {
   if (templateCache) return templateCache;
-  const res = await fetch(`${origin}/app.html`, { headers: { "x-eduepic-render": "1" } });
-  if (!res.ok) throw new Error(`app.html fetch failed: ${res.status}`);
-  templateCache = await res.text();
-  return templateCache;
+  if (isValidShell(embeddedShell)) return (templateCache = embeddedShell);
+
+  for (const file of [join(process.cwd(), "dist", "app.html"), join(process.cwd(), "app.html")]) {
+    try {
+      const html = await readFile(file, "utf8");
+      if (isValidShell(html)) return (templateCache = html);
+    } catch {
+      // not bundled here, try next
+    }
+  }
+
+  const res = await fetch(`${SITE_URL}/app.html`, {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  const html = res.ok ? await res.text() : "";
+  if (!isValidShell(html)) throw new Error(`app.html unavailable (status ${res.status})`);
+  return (templateCache = html);
 };
 
 const fetchJson = async (url) => {
@@ -283,17 +314,18 @@ ${page.listPosts ? postListHtml(posts) : ""}
 export default async function handler(req, res) {
   const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
   const url = new URL(req.url, `${proto}://${req.headers.host || "www.eduepic.xyz"}`);
-  const origin = `${url.protocol}//${url.host}`;
   const slug = url.searchParams.get("slug");
   const rawPath = url.searchParams.get("path") || "/";
   const path = rawPath === "/" ? "/" : `/${rawPath.replace(/^\/+|\/+$/g, "")}`;
 
   let template;
   try {
-    template = await getTemplate(origin);
+    template = await getTemplate();
   } catch (err) {
     console.error(err);
-    res.statusCode = 502;
+    res.statusCode = 503;
+    res.setHeader("Retry-After", "60");
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     return res.end("Temporarily unavailable");
   }
