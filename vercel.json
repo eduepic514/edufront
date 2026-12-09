@@ -54,6 +54,10 @@
       "destination": "/api/render?path=/terms"
     },
     {
+      "source": "/disclaimer",
+      "destination": "/api/render?path=/disclaimer"
+    },
+    {
       "source": "/(.*)",
       "destination": "/app.html"
     }

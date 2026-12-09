@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SITE_CONFIG } from "../../constants/site";
 import SEO from "../../components/seo/SEO";
 import Breadcrumb from "../../components/common/Breadcrumb";
 import { sendContactMessage } from "../../services/contactService";
@@ -25,10 +26,17 @@ export const Contact = () => {
 
   return (
     <>
-      <SEO title={t("pages.contact")} description={t("pages.contact")} path="/contact" />
+      <SEO title="Contact EduEpic" description="Questions or corrections about a scholarship guide? Contact the EduEpic team by email or through our contact form." path="/contact" />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
         <Breadcrumb items={[{ label: t("pages.contact") }]} />
-        <h1 className="mb-8 text-3xl font-extrabold text-slate-900 dark:text-white">{t("pages.contact")}</h1>
+        <h1 className="mb-4 text-3xl font-extrabold text-slate-900 dark:text-white">{t("pages.contact")}</h1>
+        <p className="mb-8 text-slate-600 dark:text-slate-300">
+          Questions, corrections or suggestions about a guide? Email{" "}
+          <a href={`mailto:${SITE_CONFIG.email}`} className="font-medium text-indigo-600 hover:underline">
+            {SITE_CONFIG.email}
+          </a>{" "}
+          or send a message with the form below. EduEpic is run by {SITE_CONFIG.owner} from Multan, Pakistan.
+        </p>
 
         {status === "done" ? (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
