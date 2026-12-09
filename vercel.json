@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/render.js": {
+      "includeFiles": "dist/app.html"
+    }
+  },
   "rewrites": [
     {
       "source": "/sitemap.xml",
