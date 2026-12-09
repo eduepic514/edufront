@@ -5,6 +5,19 @@ import { Category, SupportedLangCode } from "../types/blog";
 // REAL API CALLS - NO MOCK DATA
 // ============================================
 
+let categoriesCache: Promise<Category[]> | null = null;
+
+/** Real categories from the API, fetched once per page load and shared. */
+export const getCategoriesCached = (): Promise<Category[]> => {
+  if (!categoriesCache) {
+    categoriesCache = getCategories().then((cats) => {
+      if (cats.length === 0) categoriesCache = null; // retry next time
+      return cats;
+    });
+  }
+  return categoriesCache;
+};
+
 export const getCategories = async (): Promise<Category[]> => {
   try {
     const response = await apiClient.get("/categories");

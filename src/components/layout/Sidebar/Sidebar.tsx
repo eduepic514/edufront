@@ -1,15 +1,22 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { mockCategories } from "../../../data/mockCategories";
-import { mockBlogs } from "../../../data/mockBlogs";
-import { getCategoryLabel } from "../../../services/categoryService";
-import { getTranslation } from "../../../services/blogService";
-import type { SupportedLangCode } from "../../../types/blog";
+import { getCategoriesCached, getCategoryLabel } from "../../../services/categoryService";
+import { getBlogs, getTranslation } from "../../../services/blogService";
+import type { BlogPost, Category, SupportedLangCode } from "../../../types/blog";
 
 export const Sidebar = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || "en") as SupportedLangCode;
-  const trending = [...mockBlogs].sort((a, b) => b.views - a.views).slice(0, 4);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [trending, setTrending] = useState<BlogPost[]>([]);
+
+  useEffect(() => {
+    getCategoriesCached().then(setCategories);
+    getBlogs({ page: 1, pageSize: 12 }).then((res) =>
+      setTrending([...res.data].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5))
+    );
+  }, []);
 
   return (
     <aside className="space-y-8">
@@ -18,7 +25,7 @@ export const Sidebar = () => {
           {t("misc.browseCategories")}
         </h3>
         <ul className="space-y-2">
-          {mockCategories.map((cat) => (
+          {categories.map((cat) => (
             <li key={cat.id}>
               <Link
                 to={`/category/${cat.slug}`}
@@ -49,7 +56,7 @@ export const Sidebar = () => {
               <li key={blog.id}>
                 <Link to={`/blog/${tr.slug}`} className="group flex items-start gap-3">
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-600 dark:bg-slate-700 dark:text-indigo-300">
-                    {blog.views > 1000 ? `${Math.round(blog.views / 1000)}k` : blog.views}
+                    {(blog.views || 0) > 1000 ? `${Math.round((blog.views || 0) / 1000)}k` : blog.views || 0}
                   </span>
                   <span className="text-sm font-medium text-slate-700 transition group-hover:text-indigo-600 dark:text-slate-200">
                     {tr.title}

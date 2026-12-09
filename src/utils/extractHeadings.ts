@@ -1,3 +1,10 @@
+/** The post title is the page's only H1, so H1s inside article content become H2s. */
+export const demoteH1 = (html: string): string =>
+  html.replace(/<h1(\s[^>]*)?>/gi, "<h2$1>").replace(/<\/h1>/gi, "</h2>");
+
+/** Remove stray trailing punctuation such as "Title 2026:" from titles. */
+export const cleanTitle = (title = ""): string => title.trim().replace(/[\s:;,\-|]+$/, "");
+
 export interface Heading {
   id: string;
   text: string;

@@ -22,6 +22,10 @@
       "destination": "/api/render?slug=:slug"
     },
     {
+      "source": "/category/:slug",
+      "destination": "/api/render?category=:slug"
+    },
+    {
       "source": "/",
       "destination": "/api/render?path=/"
     },

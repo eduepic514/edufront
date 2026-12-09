@@ -1,6 +1,6 @@
 import { Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { Suspense, useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -23,13 +23,14 @@ import FAQ from "./pages/FAQ/FAQ";
 import Disclaimer from "./pages/Disclaimer/Disclaimer";
 import NotFound from "./pages/NotFound/NotFound";
 
-import Login from "./pages/Admin/Login/Login";
-import AdminLayout from "./pages/Admin/AdminLayout";
-import Dashboard from "./pages/Admin/Dashboard/Dashboard";
-import AdminBlogs from "./pages/Admin/Blogs/Blogs";
-import AdminCategories from "./pages/Admin/Categories/Categories";
-import AdminUsers from "./pages/Admin/Users/Users";
-import AdminSettings from "./pages/Admin/Settings/Settings";
+// Admin pages load only when an admin opens them, so visitors download less JS.
+const Login = lazy(() => import("./pages/Admin/Login/Login"));
+const AdminLayout = lazy(() => import("./pages/Admin/AdminLayout"));
+const Dashboard = lazy(() => import("./pages/Admin/Dashboard/Dashboard"));
+const AdminBlogs = lazy(() => import("./pages/Admin/Blogs/Blogs"));
+const AdminCategories = lazy(() => import("./pages/Admin/Categories/Categories"));
+const AdminUsers = lazy(() => import("./pages/Admin/Users/Users"));
+const AdminSettings = lazy(() => import("./pages/Admin/Settings/Settings"));
 
 export default function App() {
   const location = useLocation();

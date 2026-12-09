@@ -9,7 +9,7 @@ import TableOfContents from "../../components/blog/TableOfContents";
 import { getBlogBySlug, getRelatedBlogs, getTranslation } from "../../services/blogService";
 import { getCategoryBySlug, getCategoryLabel } from "../../services/categoryService";
 import { calculateReadingTime } from "../../utils/readingTime";
-import { extractHeadings, injectHeadingIds } from "../../utils/extractHeadings";
+import { extractHeadings, injectHeadingIds, demoteH1, cleanTitle } from "../../utils/extractHeadings";
 import { articleSchema, breadcrumbSchema } from "../../utils/seoSchemas";
 import { SITE_CONFIG } from "../../constants/site";
 import type { SupportedLangCode, BlogPost, Category } from "../../types/blog";
@@ -221,8 +221,9 @@ export const BlogDetails = () => {
 
   const isFallback = !blog.translations?.[lang as SupportedLangCode];
   const readingTime = calculateReadingTime(translation.content || "");
-  const headings = extractHeadings(translation.content || "");
-  const contentWithIds = injectHeadingIds(translation.content || "");
+  const articleHtml = demoteH1(translation.content || "");
+  const headings = extractHeadings(articleHtml);
+  const contentWithIds = injectHeadingIds(articleHtml);
   const pageUrl = `${SITE_CONFIG.domain}/blog/${translation.slug}`;
   const categoryName = category
     ? getCategoryLabel(category, lang)
@@ -247,7 +248,7 @@ export const BlogDetails = () => {
   return (
     <>
       <SEO
-        title={translation.metaTitle || translation.title || "Blog Post"}
+        title={cleanTitle(translation.metaTitle || translation.title || "Blog Post")}
         description={translation.metaDescription || translation.excerpt || ""}
         path={`/blog/${translation.slug}`}
         image={getMediaUrl(blog.featuredImage)}

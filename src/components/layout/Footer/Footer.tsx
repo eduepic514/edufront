@@ -1,17 +1,21 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SITE_CONFIG } from "../../../constants/site";
-import { mockCategories } from "../../../data/mockCategories";
-import { getCategoryLabel } from "../../../services/categoryService";
+import { getCategoriesCached, getCategoryLabel } from "../../../services/categoryService";
 import { subscribeNewsletter } from "../../../services/contactService";
-import type { SupportedLangCode } from "../../../types/blog";
+import type { Category, SupportedLangCode } from "../../../types/blog";
 
 export const Footer = () => {
   const { t, i18n } = useTranslation();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
   const lang = (i18n.resolvedLanguage || "en") as SupportedLangCode;
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    getCategoriesCached().then(setCategories);
+  }, []);
 
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
@@ -56,7 +60,7 @@ export const Footer = () => {
               {t("footer.categories")}
             </h4>
             <ul className="space-y-2 text-sm text-slate-500 dark:text-slate-400">
-              {mockCategories.slice(0, 5).map((cat) => (
+              {categories.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
                   <Link to={`/category/${cat.slug}`} className="hover:text-indigo-600">
                     {getCategoryLabel(cat, lang)}
