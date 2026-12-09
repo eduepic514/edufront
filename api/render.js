@@ -47,6 +47,7 @@ const STATIC_PAGES = {
   "/categories": {
     title: "Scholarships by Country & Degree Level | EduEpic",
     h1: "Browse Scholarships by Category",
+    listCategories: true,
     description:
       "Find scholarships and study abroad guides by country and degree level: Bachelor, Master, PhD and research internships.",
   },
@@ -101,6 +102,16 @@ const sanitizeHtml = (html = "") =>
     .replace(/<style[\s\S]*?<\/style>/gi, "")
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, "$1=$2#$2");
+
+/** The post title is the page's only H1; H1s inside article content become H2s. */
+const demoteH1 = (html = "") =>
+  String(html).replace(/<h1(\s[^>]*)?>/gi, "<h2$1>").replace(/<\/h1>/gi, "</h2>");
+
+/** Remove stray trailing punctuation such as "Title 2026:". */
+const cleanTitle = (title = "") => String(title).trim().replace(/[\s:;,\-|]+$/, "");
+
+const categoryLabel = (cat) =>
+  cat?.translations?.en?.name || cat?.name || (typeof cat?.slug === "string" ? cat.slug : "");
 
 /** JSON for a <script> tag, safe against "</script>" inside strings. */
 const jsonForScript = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -163,9 +174,31 @@ const fetchJson = async (url) => {
   return res.json();
 };
 
-const getLatestPosts = async () => {
+const getCategories = async () => {
   try {
-    const json = await fetchJson(`${API_BASE}/blogs?page=1&pageSize=24`);
+    const json = await fetchJson(`${API_BASE}/categories`);
+    return Array.isArray(json?.data) ? json.data : [];
+  } catch {
+    return [];
+  }
+};
+
+const categoryListHtml = (cats) => {
+  const items = cats
+    .filter((c) => c?.slug)
+    .map((c) => {
+      const desc = c.translations?.en?.description;
+      return `<li><a href="/category/${encodeURIComponent(c.slug)}">${escapeHtml(categoryLabel(c))}</a>${
+        desc ? `<p>${escapeHtml(desc)}</p>` : ""
+      }</li>`;
+    })
+    .join("");
+  return items ? `<ul>${items}</ul>` : "";
+};
+
+const getLatestPosts = async (query = "") => {
+  try {
+    const json = await fetchJson(`${API_BASE}/blogs?page=1&pageSize=24${query}`);
     return json?.data?.data || [];
   } catch {
     return [];
@@ -225,9 +258,23 @@ const organizationSchema = {
   logo: DEFAULT_IMAGE,
 };
 
-export const buildBlogPage = (blog, slug) => {
+/** Related posts first, then latest posts, without the current one: internal links for crawlers. */
+const relatedHtml = (currentSlug, related, latest) => {
+  const seen = new Set([currentSlug]);
+  const pick = [];
+  for (const b of [...related, ...latest]) {
+    const s = getEnglish(b)?.slug;
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    pick.push(b);
+    if (pick.length >= 6) break;
+  }
+  return pick.length ? `<section><h2>Related guides</h2>${postListHtml(pick)}</section>` : "";
+};
+
+export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   const en = getEnglish(blog);
-  const title = en.metaTitle || en.title;
+  const title = cleanTitle(en.metaTitle || en.title);
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const description = en.metaDescription || en.excerpt || DEFAULT_DESCRIPTION;
   const canonical = `${SITE_URL}/blog/${encodeURIComponent(en.slug || slug)}`;
@@ -236,8 +283,7 @@ export const buildBlogPage = (blog, slug) => {
   const modified = blog.updatedAt || published;
   const authorName = blog.author?.name && blog.author.name !== "Unknown" ? blog.author.name : SITE_NAME;
   const category = blog.category && typeof blog.category === "object" ? blog.category : null;
-  const categoryName =
-    category?.translations?.en?.name || category?.name || (typeof category?.slug === "string" ? category.slug : "");
+  const categoryName = categoryLabel(category);
   const categorySlug = blog.categorySlug || category?.slug;
 
   const crumbs = [
@@ -250,7 +296,7 @@ export const buildBlogPage = (blog, slug) => {
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      headline: en.title,
+      headline: cleanTitle(en.title),
       description,
       image,
       datePublished: published,
@@ -273,11 +319,12 @@ export const buildBlogPage = (blog, slug) => {
 <nav aria-label="Breadcrumb"><a href="/blog">Blog</a>${
     categorySlug && categoryName ? ` › <a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a>` : ""
   }</nav>
-<h1>${escapeHtml(en.title)}</h1>
+<h1>${escapeHtml(cleanTitle(en.title))}</h1>
 <p>By ${escapeHtml(authorName)}${dateText ? ` · <time datetime="${escapeHtml(published)}">${dateText}</time>` : ""}</p>
 ${blog.featuredImage ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(en.title)}" />` : ""}
-${sanitizeHtml(en.content || "")}
+${sanitizeHtml(demoteH1(en.content || ""))}
 </article>
+${relatedHtml(en.slug || slug, related, latest)}
 </main>`;
 
   return {
@@ -286,7 +333,45 @@ ${sanitizeHtml(en.content || "")}
   };
 };
 
-export const buildStaticPage = (path, page, posts = []) => {
+export const buildCategoryPage = (cat, slug, posts) => {
+  const name = categoryLabel(cat) || slug;
+  const desc =
+    cat?.translations?.en?.description ||
+    `Scholarships and study abroad guides in ${name}: eligibility, deadlines and how to apply.`;
+  const canonical = `${SITE_URL}/category/${encodeURIComponent(slug)}`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Categories", item: `${SITE_URL}/categories` },
+        { "@type": "ListItem", position: 2, name, item: canonical },
+      ],
+    },
+  ];
+  const body = `${navHtml}
+<main>
+<nav aria-label="Breadcrumb"><a href="/categories">Categories</a></nav>
+<h1>${escapeHtml(name)}</h1>
+<p>${escapeHtml(desc)}</p>
+${postListHtml(posts)}
+</main>`;
+  return {
+    head: buildHead({
+      title: `${name}: Scholarships & Guides | ${SITE_NAME}`,
+      description: desc,
+      canonical,
+      image: DEFAULT_IMAGE,
+      type: "website",
+      jsonLd,
+      // A category without posts is thin content; keep it out of the index.
+      noIndex: posts.length === 0,
+    }),
+    body,
+  };
+};
+
+export const buildStaticPage = (path, page, posts = [], cats = []) => {
   const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
   const jsonLd =
     path === "/"
@@ -310,6 +395,7 @@ export const buildStaticPage = (path, page, posts = []) => {
 <h1>${escapeHtml(page.h1)}</h1>
 <p>${escapeHtml(page.description)}</p>
 ${page.listPosts ? postListHtml(posts) : ""}
+${page.listCategories ? categoryListHtml(cats) : ""}
 </main>`;
   return {
     head: buildHead({ title: page.title, description: page.description, canonical, image: DEFAULT_IMAGE, type: "website", jsonLd }),
@@ -361,13 +447,25 @@ export default async function handler(req, res) {
         };
         return send(404, renderPage(template, page), "public, max-age=0, s-maxage=60");
       }
-      return send(200, renderPage(template, buildBlogPage(blog, slug)));
+      const latest = await getLatestPosts();
+      return send(200, renderPage(template, buildBlogPage(blog, slug, json?.data?.related || [], latest)));
+    }
+
+    const categorySlug = url.searchParams.get("category");
+    if (categorySlug) {
+      const json = await fetchJson(`${API_BASE}/categories/${encodeURIComponent(categorySlug)}`);
+      if (json.notFound || !json?.data) {
+        return send(404, template, "public, max-age=0, s-maxage=60");
+      }
+      const posts = await getLatestPosts(`&category=${encodeURIComponent(categorySlug)}`);
+      return send(200, renderPage(template, buildCategoryPage(json.data, categorySlug, posts)));
     }
 
     const page = STATIC_PAGES[path];
     if (!page) return send(200, template, "public, max-age=0, s-maxage=60");
     const posts = page.listPosts ? await getLatestPosts() : [];
-    return send(200, renderPage(template, buildStaticPage(path, page, posts)));
+    const cats = page.listCategories ? await getCategories() : [];
+    return send(200, renderPage(template, buildStaticPage(path, page, posts, cats)));
   } catch (err) {
     // API down or slow: fall back to the plain SPA shell so the site still works.
     console.error("render error", err);

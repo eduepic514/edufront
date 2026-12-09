@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BlogPost, SupportedLangCode } from "../../types/blog";
+import { BlogPost, Category, SupportedLangCode } from "../../types/blog";
 import { getTranslation } from "../../services/blogService";
 import { calculateReadingTime } from "../../utils/readingTime";
 import { getCategoryLabel } from "../../services/categoryService";
-import { mockCategories } from "../../data/mockCategories";
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_URL || "https://api.eduepic.xyz/api/v1"
@@ -38,7 +37,9 @@ export const BlogCard = ({
 
   const isFallback = !blog.translations[lang];
   const category =
-    mockCategories.find((c) => c.slug === blog.categorySlug) || null;
+    (blog as any).category && typeof (blog as any).category === "object"
+      ? ((blog as any).category as Category)
+      : null;
 
   const imageSrc = getImageUrl(blog.featuredImage);
   const rawDate =

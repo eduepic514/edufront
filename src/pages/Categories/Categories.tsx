@@ -1,23 +1,28 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import SEO from "../../components/seo/SEO";
 import Breadcrumb from "../../components/common/Breadcrumb";
-import { mockCategories } from "../../data/mockCategories";
-import { getCategoryLabel } from "../../services/categoryService";
-import type { SupportedLangCode } from "../../types/blog";
+import { getCategoriesCached, getCategoryLabel } from "../../services/categoryService";
+import type { Category, SupportedLangCode } from "../../types/blog";
 
 export const Categories = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || "en") as SupportedLangCode;
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    getCategoriesCached().then(setCategories);
+  }, []);
 
   return (
     <>
-      <SEO title={t("nav.categories")} description={t("hero.subtitle")} path="/categories" />
+      <SEO title="Scholarships by Country & Degree Level" description="Find scholarships and study abroad guides by country and degree level: Bachelor, Master, PhD and research internships." path="/categories" />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <Breadcrumb items={[{ label: t("nav.categories") }]} />
         <h1 className="mb-8 text-3xl font-extrabold text-slate-900 dark:text-white">{t("nav.categories")}</h1>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {mockCategories.map((cat) => (
+          {categories.map((cat) => (
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
