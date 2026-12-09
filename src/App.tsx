@@ -20,6 +20,7 @@ import Contact from "./pages/Contact/Contact";
 import Privacy from "./pages/Privacy/Privacy";
 import Terms from "./pages/Terms/Terms";
 import FAQ from "./pages/FAQ/FAQ";
+import Disclaimer from "./pages/Disclaimer/Disclaimer";
 import NotFound from "./pages/NotFound/NotFound";
 
 import Login from "./pages/Admin/Login/Login";
@@ -55,6 +56,7 @@ export default function App() {
                 <Route path="contact" element={<Contact />} />
                 <Route path="privacy" element={<Privacy />} />
                 <Route path="terms" element={<Terms />} />
+                <Route path="disclaimer" element={<Disclaimer />} />
                 <Route path="faq" element={<FAQ />} />
               </Route>
 

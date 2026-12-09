@@ -14,7 +14,7 @@
     "adminLogin": "Admin Login"
   },
   "footer": {
-    "description": "EduEpic is a multilingual knowledge platform delivering high-quality articles on technology, education, lifestyle and more — in your own language.",
+    "description": "EduEpic publishes step-by-step guides on scholarships, admissions and student visas for international students.",
     "quickLinks": "Quick Links",
     "categories": "Categories",
     "followUs": "Follow Us",
@@ -28,7 +28,7 @@
   },
   "hero": {
     "title": "Discover Knowledge Without Borders",
-    "subtitle": "Explore expertly written articles translated into 9 languages, covering technology, education, lifestyle and more.",
+    "subtitle": "Step-by-step guides on fully funded scholarships, admissions and student visas, checked against official sources.",
     "cta": "Start Reading",
     "searchPlaceholder": "Search articles, topics, categories..."
   },

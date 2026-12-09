@@ -4,14 +4,12 @@ export const SITE_CONFIG = {
   description:
     "Fully funded scholarships, admission guides and student visa tips for international students, with eligibility, deadlines and step-by-step apply guides.",
   logo: "/logo2.png",
+  email: "eduepic72@gmail.com",
+  owner: "Rashid Hussain",
   twitterHandle: "@eduepic",
-  socials: {
-    facebook: "https://facebook.com/eduepic",
-    twitter: "https://twitter.com/eduepic",
-    instagram: "https://instagram.com/eduepic",
-    linkedin: "https://linkedin.com/company/eduepic",
-    youtube: "https://youtube.com/@eduepic",
-  },
+  // Add real profile URLs here (e.g. facebook: "https://facebook.com/yourpage").
+  // Only listed profiles are shown in the footer.
+  socials: {} as Record<string, string>,
   gaId: "G-XXXXXXXXXX",
   gtmId: "GTM-XXXXXXX",
   adsenseId: "ca-pub-4546001800060623",

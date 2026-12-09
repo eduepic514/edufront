@@ -54,7 +54,7 @@ const STATIC_PAGES = {
     title: "About EduEpic: Who We Are & How We Verify Information",
     h1: "About EduEpic",
     description:
-      "Learn who runs EduEpic and how we research and verify every scholarship and study abroad guide from official sources.",
+      "EduEpic is run by Rashid Hussain from Multan, Pakistan. Learn how we research and verify every scholarship and study abroad guide from official sources.",
   },
   "/contact": {
     title: "Contact EduEpic",
@@ -72,6 +72,12 @@ const STATIC_PAGES = {
     h1: "Privacy Policy",
     description:
       "How EduEpic collects, uses and protects your data, including cookies, analytics and Google AdSense advertising.",
+  },
+  "/disclaimer": {
+    title: "Disclaimer | EduEpic",
+    h1: "Disclaimer",
+    description:
+      "EduEpic is an independent information website, not an official scholarship provider. Always confirm details on the official website before applying.",
   },
   "/terms": {
     title: "Terms of Use | EduEpic",
@@ -179,7 +185,7 @@ const postListHtml = (posts) => {
   return items ? `<ul>${items}</ul>` : "";
 };
 
-const navHtml = `<nav aria-label="Main"><a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/categories">Categories</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a></nav>`;
+const navHtml = `<nav aria-label="Main"><a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/categories">Categories</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></nav>`;
 
 const buildHead = ({ title, description, canonical, image, type, jsonLd = [], noIndex }) => {
   const tags = [

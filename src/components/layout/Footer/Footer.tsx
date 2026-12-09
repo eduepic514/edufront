@@ -46,6 +46,8 @@ export const Footer = () => {
               <li><Link to="/about" className="hover:text-indigo-600">{t("nav.about")}</Link></li>
               <li><Link to="/contact" className="hover:text-indigo-600">{t("nav.contact")}</Link></li>
               <li><Link to="/faq" className="hover:text-indigo-600">{t("nav.faq")}</Link></li>
+              <li><Link to="/privacy" className="hover:text-indigo-600">{t("footer.privacy")}</Link></li>
+              <li><Link to="/disclaimer" className="hover:text-indigo-600">Disclaimer</Link></li>
             </ul>
           </div>
 
@@ -85,20 +87,22 @@ export const Footer = () => {
                 {status === "done" ? "✓" : t("footer.subscribe")}
               </button>
             </form>
-            <div className="mt-4 flex gap-3 text-slate-400">
-              {["facebook", "twitter", "instagram", "linkedin", "youtube"].map((social) => (
-                <a
-                  key={social}
-                  href={SITE_CONFIG.socials[social as keyof typeof SITE_CONFIG.socials]}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={social}
-                  className="transition hover:text-indigo-600"
-                >
-                  <span className="text-sm capitalize">{social[0].toUpperCase()}</span>
-                </a>
-              ))}
-            </div>
+            {Object.keys(SITE_CONFIG.socials).length > 0 && (
+              <div className="mt-4 flex gap-3 text-slate-400">
+                {Object.entries(SITE_CONFIG.socials).map(([social, href]) => (
+                  <a
+                    key={social}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social}
+                    className="transition hover:text-indigo-600"
+                  >
+                    <span className="text-sm capitalize">{social[0].toUpperCase()}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -107,6 +111,7 @@ export const Footer = () => {
           <div className="flex gap-4">
             <Link to="/privacy" className="hover:text-indigo-600">{t("footer.privacy")}</Link>
             <Link to="/terms" className="hover:text-indigo-600">{t("footer.terms")}</Link>
+            <Link to="/disclaimer" className="hover:text-indigo-600">Disclaimer</Link>
           </div>
         </div>
       </div>
