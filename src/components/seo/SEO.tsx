@@ -1,6 +1,5 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { LANGUAGES } from "../../constants/languages";
 import { SITE_CONFIG } from "../../constants/site";
 
 interface SEOProps {
@@ -14,15 +13,21 @@ interface SEOProps {
 }
 
 /**
- * Centralized SEO component: dynamic meta tags, canonical URL, hreflang
- * alternates for every supported language, Open Graph, Twitter Cards and
- * JSON-LD structured data. Used on every page for full SEO coverage.
+ * Centralized SEO component: dynamic meta tags, canonical URL, Open Graph,
+ * Twitter Cards and JSON-LD structured data. Used on every page.
+ *
+ * No hreflang alternates: language is chosen client-side (localStorage /
+ * cookie), so ?lang= URLs would serve the same English page to Google.
  */
 export const SEO = ({ title, description, path = "/", image, type = "website", jsonLd, noIndex }: SEOProps) => {
   const { i18n } = useTranslation();
   const currentLang = i18n.resolvedLanguage || "en";
   const canonicalUrl = `${SITE_CONFIG.domain}${path}`;
-  const ogImage = image ? `${SITE_CONFIG.domain}${image}` : `${SITE_CONFIG.domain}/logo.svg`;
+  const ogImage = image
+    ? /^https?:\/\//.test(image)
+      ? image
+      : `${SITE_CONFIG.domain}${image}`
+    : `${SITE_CONFIG.domain}${SITE_CONFIG.logo}`;
   const fullTitle = title.includes(SITE_CONFIG.name) ? title : `${title} | ${SITE_CONFIG.name}`;
 
   const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
@@ -35,10 +40,6 @@ export const SEO = ({ title, description, path = "/", image, type = "website", j
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={canonicalUrl} />
 
-      {LANGUAGES.map((lang) => (
-        <link key={lang.code} rel="alternate" hrefLang={lang.code} href={`${SITE_CONFIG.domain}${path}?lang=${lang.code}`} />
-      ))}
-      <link rel="alternate" hrefLang="x-default" href={`${SITE_CONFIG.domain}${path}`} />
 
       {/* Open Graph */}
       <meta property="og:type" content={type} />

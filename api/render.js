@@ -1,0 +1,338 @@
+/**
+ * Vercel serverless function: server-side SEO HTML for public pages.
+ *
+ * The React app renders everything in the browser, so the raw HTML that
+ * crawlers (and the AdSense reviewer) first receive is an empty <div id="root">.
+ * This function takes the built SPA shell (dist/app.html, see scripts/rename-shell.mjs) and injects, per URL:
+ *   - a unique <title>, meta description, canonical, Open Graph tags
+ *   - JSON-LD structured data
+ *   - the real page content (H1, article HTML, links to posts) inside #root
+ *
+ * Visitors and bots receive exactly the same HTML. React's createRoot()
+ * replaces the #root contents on load, and the head tags carry data-rh so
+ * react-helmet-async takes them over, so the UI behaves as before.
+ *
+ * Unknown blog slugs return HTTP 404 (instead of a "soft 404" with 200).
+ */
+
+const SITE_URL = "https://www.eduepic.xyz";
+const SITE_NAME = "EduEpic";
+const API_BASE = (
+  process.env.API_URL ||
+  process.env.VITE_API_URL ||
+  "https://api.eduepic.xyz/api/v1"
+).replace(/\/+$/, "");
+const DEFAULT_IMAGE = `${SITE_URL}/logo2.png`;
+const DEFAULT_DESCRIPTION =
+  "Fully funded scholarships, admission guides and student visa tips for international students, with eligibility, deadlines and step-by-step apply guides.";
+
+const STATIC_PAGES = {
+  "/": {
+    title: "EduEpic: Scholarships & Study Abroad Guides for International Students",
+    h1: "Scholarships and Study Abroad Guides for International Students",
+    description: DEFAULT_DESCRIPTION,
+    listPosts: true,
+  },
+  "/blog": {
+    title: "Latest Scholarships & Study Abroad Articles | EduEpic",
+    h1: "Latest Scholarship and Study Abroad Guides",
+    description:
+      "Browse the latest scholarship guides for Germany, UK, China and more, with deadlines, eligibility and how to apply.",
+    listPosts: true,
+  },
+  "/categories": {
+    title: "Scholarships by Country & Degree Level | EduEpic",
+    h1: "Browse Scholarships by Category",
+    description:
+      "Find scholarships and study abroad guides by country and degree level: Bachelor, Master, PhD and research internships.",
+  },
+  "/about": {
+    title: "About EduEpic: Who We Are & How We Verify Information",
+    h1: "About EduEpic",
+    description:
+      "Learn who runs EduEpic and how we research and verify every scholarship and study abroad guide from official sources.",
+  },
+  "/contact": {
+    title: "Contact EduEpic",
+    h1: "Contact Us",
+    description:
+      "Questions or corrections about a scholarship guide? Contact the EduEpic team by email or through our contact form.",
+  },
+  "/faq": {
+    title: "Frequently Asked Questions | EduEpic",
+    h1: "Frequently Asked Questions",
+    description: "Answers to common questions about EduEpic, our scholarship guides and how to use the site.",
+  },
+  "/privacy": {
+    title: "Privacy Policy | EduEpic",
+    h1: "Privacy Policy",
+    description:
+      "How EduEpic collects, uses and protects your data, including cookies, analytics and Google AdSense advertising.",
+  },
+  "/terms": {
+    title: "Terms of Use | EduEpic",
+    h1: "Terms of Use",
+    description: "The terms and conditions for using the EduEpic website and its content.",
+  },
+};
+
+const escapeHtml = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+/** Keep article HTML but drop anything executable. */
+const sanitizeHtml = (html = "") =>
+  String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, "$1=$2#$2");
+
+/** JSON for a <script> tag, safe against "</script>" inside strings. */
+const jsonForScript = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
+
+const absoluteUrl = (url) => {
+  if (!url) return DEFAULT_IMAGE;
+  if (/^https?:\/\//.test(url)) return url;
+  const apiOrigin = API_BASE.replace(/\/api\/v\d+$/, "");
+  return url.startsWith("/uploads/") ? `${apiOrigin}${url}` : `${SITE_URL}${url}`;
+};
+
+const getEnglish = (blog) => {
+  const t = blog?.translations || {};
+  return t.en || Object.values(t)[0] || null;
+};
+
+let templateCache = null;
+const getTemplate = async (origin) => {
+  if (templateCache) return templateCache;
+  const res = await fetch(`${origin}/app.html`, { headers: { "x-eduepic-render": "1" } });
+  if (!res.ok) throw new Error(`app.html fetch failed: ${res.status}`);
+  templateCache = await res.text();
+  return templateCache;
+};
+
+const fetchJson = async (url) => {
+  const res = await fetch(url, {
+    headers: { "Accept-Language": "en", "X-Prerender": "1" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 404) return { notFound: true };
+  if (!res.ok) throw new Error(`API ${res.status} for ${url}`);
+  return res.json();
+};
+
+const getLatestPosts = async () => {
+  try {
+    const json = await fetchJson(`${API_BASE}/blogs?page=1&pageSize=24`);
+    return json?.data?.data || [];
+  } catch {
+    return [];
+  }
+};
+
+const postListHtml = (posts) => {
+  const items = posts
+    .map((b) => {
+      const en = getEnglish(b);
+      if (!en?.slug) return "";
+      return `<li><a href="/blog/${encodeURIComponent(en.slug)}">${escapeHtml(en.title)}</a>${
+        en.excerpt ? `<p>${escapeHtml(en.excerpt)}</p>` : ""
+      }</li>`;
+    })
+    .join("");
+  return items ? `<ul>${items}</ul>` : "";
+};
+
+const navHtml = `<nav aria-label="Main"><a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/categories">Categories</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a></nav>`;
+
+const buildHead = ({ title, description, canonical, image, type, jsonLd = [], noIndex }) => {
+  const tags = [
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta data-rh="true" name="description" content="${escapeHtml(description)}" />`,
+    noIndex ? `<meta data-rh="true" name="robots" content="noindex" />` : "",
+    `<link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `<meta data-rh="true" property="og:type" content="${type}" />`,
+    `<meta data-rh="true" property="og:site_name" content="${SITE_NAME}" />`,
+    `<meta data-rh="true" property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta data-rh="true" property="og:description" content="${escapeHtml(description)}" />`,
+    `<meta data-rh="true" property="og:image" content="${escapeHtml(image)}" />`,
+    `<meta data-rh="true" property="og:url" content="${escapeHtml(canonical)}" />`,
+    `<meta data-rh="true" name="twitter:card" content="summary_large_image" />`,
+    `<meta data-rh="true" name="twitter:title" content="${escapeHtml(title)}" />`,
+    `<meta data-rh="true" name="twitter:description" content="${escapeHtml(description)}" />`,
+    `<meta data-rh="true" name="twitter:image" content="${escapeHtml(image)}" />`,
+    ...jsonLd.map((d) => `<script data-rh="true" type="application/ld+json">${jsonForScript(d)}</script>`),
+  ];
+  return tags.filter(Boolean).join("\n    ");
+};
+
+export const renderPage = (template, { head, body }) => {
+  let html = template
+    .replace(/<title>[\s\S]*?<\/title>/i, "")
+    .replace(/<meta[^>]*name="description"[^>]*>/gi, "");
+  html = html.replace("</head>", `    ${head}\n  </head>`);
+  html = html.replace(/<div id="root">\s*<\/div>/, `<div id="root">${body}</div>`);
+  return html;
+};
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: DEFAULT_IMAGE,
+};
+
+export const buildBlogPage = (blog, slug) => {
+  const en = getEnglish(blog);
+  const title = en.metaTitle || en.title;
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const description = en.metaDescription || en.excerpt || DEFAULT_DESCRIPTION;
+  const canonical = `${SITE_URL}/blog/${encodeURIComponent(en.slug || slug)}`;
+  const image = absoluteUrl(blog.featuredImage);
+  const published = blog.publishedAt || blog.createdAt;
+  const modified = blog.updatedAt || published;
+  const authorName = blog.author?.name && blog.author.name !== "Unknown" ? blog.author.name : SITE_NAME;
+  const category = blog.category && typeof blog.category === "object" ? blog.category : null;
+  const categoryName =
+    category?.translations?.en?.name || category?.name || (typeof category?.slug === "string" ? category.slug : "");
+  const categorySlug = blog.categorySlug || category?.slug;
+
+  const crumbs = [
+    { name: "Blog", item: `${SITE_URL}/blog` },
+    ...(categorySlug && categoryName ? [{ name: categoryName, item: `${SITE_URL}/category/${categorySlug}` }] : []),
+    { name: en.title, item: canonical },
+  ];
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: en.title,
+      description,
+      image,
+      datePublished: published,
+      dateModified: modified,
+      author: { "@type": authorName === SITE_NAME ? "Organization" : "Person", name: authorName },
+      publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: DEFAULT_IMAGE } },
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.item })),
+    },
+  ];
+
+  const dateText = published ? new Date(published).toISOString().slice(0, 10) : "";
+  const body = `${navHtml}
+<main>
+<article>
+<nav aria-label="Breadcrumb"><a href="/blog">Blog</a>${
+    categorySlug && categoryName ? ` › <a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a>` : ""
+  }</nav>
+<h1>${escapeHtml(en.title)}</h1>
+<p>By ${escapeHtml(authorName)}${dateText ? ` · <time datetime="${escapeHtml(published)}">${dateText}</time>` : ""}</p>
+${blog.featuredImage ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(en.title)}" />` : ""}
+${sanitizeHtml(en.content || "")}
+</article>
+</main>`;
+
+  return {
+    head: buildHead({ title: fullTitle, description, canonical, image, type: "article", jsonLd }),
+    body,
+  };
+};
+
+export const buildStaticPage = (path, page, posts = []) => {
+  const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
+  const jsonLd =
+    path === "/"
+      ? [
+          organizationSchema,
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            url: SITE_URL,
+            potentialAction: {
+              "@type": "SearchAction",
+              target: `${SITE_URL}/search?q={search_term_string}`,
+              "query-input": "required name=search_term_string",
+            },
+          },
+        ]
+      : [];
+  const body = `${navHtml}
+<main>
+<h1>${escapeHtml(page.h1)}</h1>
+<p>${escapeHtml(page.description)}</p>
+${page.listPosts ? postListHtml(posts) : ""}
+</main>`;
+  return {
+    head: buildHead({ title: page.title, description: page.description, canonical, image: DEFAULT_IMAGE, type: "website", jsonLd }),
+    body,
+  };
+};
+
+export default async function handler(req, res) {
+  const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
+  const url = new URL(req.url, `${proto}://${req.headers.host || "www.eduepic.xyz"}`);
+  const origin = `${url.protocol}//${url.host}`;
+  const slug = url.searchParams.get("slug");
+  const rawPath = url.searchParams.get("path") || "/";
+  const path = rawPath === "/" ? "/" : `/${rawPath.replace(/^\/+|\/+$/g, "")}`;
+
+  let template;
+  try {
+    template = await getTemplate(origin);
+  } catch (err) {
+    console.error(err);
+    res.statusCode = 502;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    return res.end("Temporarily unavailable");
+  }
+
+  const send = (status, html, cache = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400") => {
+    res.statusCode = status;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", cache);
+    res.end(html);
+  };
+
+  try {
+    if (slug) {
+      const json = await fetchJson(`${API_BASE}/blogs/${encodeURIComponent(slug)}`);
+      const blog = json?.data?.blog;
+      if (json.notFound || !blog || !getEnglish(blog)) {
+        const page = {
+          head: buildHead({
+            title: `Page not found | ${SITE_NAME}`,
+            description: DEFAULT_DESCRIPTION,
+            canonical: `${SITE_URL}/blog`,
+            image: DEFAULT_IMAGE,
+            type: "website",
+            noIndex: true,
+          }),
+          body: `${navHtml}<main><h1>Page not found</h1><p><a href="/blog">Browse all guides</a></p></main>`,
+        };
+        return send(404, renderPage(template, page), "public, max-age=0, s-maxage=60");
+      }
+      return send(200, renderPage(template, buildBlogPage(blog, slug)));
+    }
+
+    const page = STATIC_PAGES[path];
+    if (!page) return send(200, template, "public, max-age=0, s-maxage=60");
+    const posts = page.listPosts ? await getLatestPosts() : [];
+    return send(200, renderPage(template, buildStaticPage(path, page, posts)));
+  } catch (err) {
+    // API down or slow: fall back to the plain SPA shell so the site still works.
+    console.error("render error", err);
+    return send(200, template, "public, max-age=0, s-maxage=30");
+  }
+}
