@@ -1,5 +1,8 @@
 {
-  "brand": { "name": "EduEpic", "tagline": "Öğren. Geliş. Mükemmelleş." },
+  "brand": {
+    "name": "EduEpic",
+    "tagline": "Öğren. Geliş. Mükemmelleş."
+  },
   "nav": {
     "home": "Ana Sayfa",
     "blog": "Blog",
@@ -11,7 +14,7 @@
     "adminLogin": "Yönetici Girişi"
   },
   "footer": {
-    "description": "EduEpic, teknoloji, eğitim, yaşam tarzı ve daha fazlası hakkında yüksek kaliteli makaleleri kendi dilinizde sunan çok dilli bir bilgi platformudur.",
+    "description": "EduEpic, uluslararası öğrenciler için burslar, kabul ve öğrenci vizeleri hakkında adım adım rehberler yayınlar.",
     "quickLinks": "Hızlı Bağlantılar",
     "categories": "Kategoriler",
     "followUs": "Bizi Takip Edin",
@@ -25,7 +28,7 @@
   },
   "hero": {
     "title": "Sınır Tanımayan Bilgiyi Keşfedin",
-    "subtitle": "Teknoloji, eğitim, yaşam tarzı ve daha fazlasını kapsayan, 9 dile çevrilmiş uzman makaleleri keşfedin.",
+    "subtitle": "Tam burslu programlar, kabul ve öğrenci vizeleri hakkında resmi kaynaklarla doğrulanmış adım adım rehberler.",
     "cta": "Okumaya Başla",
     "searchPlaceholder": "Makale, konu, kategori ara..."
   },

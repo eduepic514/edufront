@@ -1,5 +1,8 @@
 {
-  "brand": { "name": "EduEpic 学识", "tagline": "学习。成长。卓越。" },
+  "brand": {
+    "name": "EduEpic 学识",
+    "tagline": "学习。成长。卓越。"
+  },
   "nav": {
     "home": "首页",
     "blog": "博客",
@@ -11,7 +14,7 @@
     "adminLogin": "管理员登录"
   },
   "footer": {
-    "description": "EduEpic 是一个多语言知识平台，用您自己的语言提供有关技术、教育、生活方式等方面的高质量文章。",
+    "description": "EduEpic 为国际学生提供关于奖学金、录取和学生签证的分步指南。",
     "quickLinks": "快速链接",
     "categories": "分类",
     "followUs": "关注我们",
@@ -25,7 +28,7 @@
   },
   "hero": {
     "title": "探索无国界的知识",
-    "subtitle": "探索由专家撰写、翻译成9种语言的文章，涵盖技术、教育、生活方式等。",
+    "subtitle": "关于全额奖学金、录取和学生签证的分步指南，内容均以官方来源核实。",
     "cta": "开始阅读",
     "searchPlaceholder": "搜索文章、主题、分类..."
   },

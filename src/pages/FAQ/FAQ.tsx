@@ -22,7 +22,7 @@ const faqs = [
   {
     question: "Can I contribute an article?",
     answer:
-      "Yes, we welcome high-quality guest contributions. If you have expertise in education, scholarships, technology, or student life, you can contact us through the Contact page with your article idea.",
+      "Yes, we welcome high-quality guest contributions. If you have first-hand experience with scholarships, admissions or student life abroad, you can contact us through the Contact page with your article idea.",
   },
   {
     question: "Is EduEpic free to use?",
@@ -32,7 +32,7 @@ const faqs = [
   {
     question: "How often do you publish new articles?",
     answer:
-      "We aim to publish new articles regularly. Our team continuously works on adding useful guides related to scholarships, study abroad, technology, and student life.",
+      "We aim to publish new articles regularly. Our team continuously works on adding useful guides related to scholarships, admissions, student visas and student life abroad. Deadline-based guides are updated when a new intake opens.",
   },
   {
     question: "Are the articles original?",
@@ -52,7 +52,17 @@ const faqs = [
   {
     question: "How can I contact the EduEpic team?",
     answer:
-      "You can reach us through the Contact page on our website. We try to respond to all messages as soon as possible.",
+      "Email us at eduepic72@gmail.com or use the Contact page. We try to respond to all messages as soon as possible.",
+  },
+  {
+    question: "Does EduEpic charge any fee or process scholarship applications?",
+    answer:
+      "No. EduEpic never charges students and is not an agent for any university or scholarship. Apply only through the official website linked in each guide. If anyone asks you for money in our name, do not pay and report it to us.",
+  },
+  {
+    question: "How do you make sure the information is correct?",
+    answer:
+      "Every guide is based on the official scholarship, university or government website, which we link in the article. When deadlines or rules change, we update the guide and its date. If you spot an error, please email us and we will correct it.",
   },
 ];
 
@@ -68,7 +78,7 @@ export const FAQ = () => {
     <>
       <SEO
         title={t("pages.faq") || "FAQ"}
-        description="Frequently Asked Questions about EduEpic - multilingual education and scholarship platform"
+        description="Answers to common questions about EduEpic's scholarship and study abroad guides: fees, how we verify information, languages and how to contact us."
         path="/faq"
       />
 

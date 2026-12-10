@@ -1,5 +1,8 @@
 {
-  "brand": { "name": "EduEpic", "tagline": "Lernen. Wachsen. Glänzen." },
+  "brand": {
+    "name": "EduEpic",
+    "tagline": "Lernen. Wachsen. Glänzen."
+  },
   "nav": {
     "home": "Startseite",
     "blog": "Blog",
@@ -11,7 +14,7 @@
     "adminLogin": "Admin-Login"
   },
   "footer": {
-    "description": "EduEpic ist eine mehrsprachige Wissensplattform, die hochwertige Artikel zu Technologie, Bildung, Lifestyle und mehr in Ihrer eigenen Sprache bietet.",
+    "description": "EduEpic veröffentlicht Schritt-für-Schritt-Anleitungen zu Stipendien, Zulassung und Studentenvisa für internationale Studierende.",
     "quickLinks": "Schnellzugriff",
     "categories": "Kategorien",
     "followUs": "Folgen Sie Uns",
@@ -25,7 +28,7 @@
   },
   "hero": {
     "title": "Entdecken Sie Wissen Ohne Grenzen",
-    "subtitle": "Entdecken Sie fachkundig verfasste Artikel, übersetzt in 9 Sprachen, zu Technologie, Bildung, Lifestyle und mehr.",
+    "subtitle": "Schritt-für-Schritt-Anleitungen zu Vollstipendien, Zulassung und Studentenvisa, geprüft anhand offizieller Quellen.",
     "cta": "Mit Lesen Beginnen",
     "searchPlaceholder": "Artikel, Themen, Kategorien suchen..."
   },
