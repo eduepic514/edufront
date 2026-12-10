@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BlogPost, Category, SupportedLangCode } from "../../types/blog";
 import { getTranslation } from "../../services/blogService";
 import { calculateReadingTime } from "../../utils/readingTime";
+import { cleanTitle } from "../../utils/extractHeadings";
 import { getCategoryLabel } from "../../services/categoryService";
 
 const API_ORIGIN = (
@@ -94,7 +95,7 @@ export const BlogCard = ({
               featured ? "text-2xl" : "text-lg"
             }`}
           >
-            {translation.title}
+            {cleanTitle(translation.title)}
           </h3>
         </Link>
 

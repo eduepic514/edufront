@@ -284,7 +284,7 @@ export const BlogDetails = () => {
             )}
 
             <h1 className="mb-4 text-3xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-4xl">
-              {translation.title}
+              {cleanTitle(translation.title)}
             </h1>
 
             <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
@@ -369,7 +369,7 @@ export const BlogDetails = () => {
                         />
                         <div className="p-5">
                           <h3 className="mb-2 text-lg font-bold text-slate-900 transition group-hover:text-indigo-600 dark:text-white">
-                            {relTr.title}
+                            {cleanTitle(relTr.title)}
                           </h3>
                           <p className="line-clamp-2 text-sm text-slate-500 dark:text-slate-400">
                             {relTr.excerpt}
