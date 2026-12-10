@@ -1,5 +1,8 @@
 {
-  "brand": { "name": "EduEpic", "tagline": "Apprendre. Grandir. Exceller." },
+  "brand": {
+    "name": "EduEpic",
+    "tagline": "Apprendre. Grandir. Exceller."
+  },
   "nav": {
     "home": "Accueil",
     "blog": "Blog",
@@ -11,7 +14,7 @@
     "adminLogin": "Connexion Admin"
   },
   "footer": {
-    "description": "EduEpic est une plateforme de connaissances multilingue proposant des articles de haute qualité sur la technologie, l'éducation, le style de vie et plus encore, dans votre propre langue.",
+    "description": "EduEpic publie des guides étape par étape sur les bourses, les admissions et les visas étudiants pour les étudiants internationaux.",
     "quickLinks": "Liens Rapides",
     "categories": "Catégories",
     "followUs": "Suivez-nous",
@@ -25,7 +28,7 @@
   },
   "hero": {
     "title": "Découvrez le Savoir Sans Frontières",
-    "subtitle": "Explorez des articles rédigés par des experts, traduits en 9 langues, sur la technologie, l'éducation, le style de vie et plus.",
+    "subtitle": "Guides étape par étape sur les bourses entièrement financées, les admissions et les visas étudiants, vérifiés auprès des sources officielles.",
     "cta": "Commencer à Lire",
     "searchPlaceholder": "Rechercher des articles, sujets, catégories..."
   },

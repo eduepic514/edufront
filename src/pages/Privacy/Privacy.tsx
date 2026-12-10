@@ -152,7 +152,11 @@ export const Privacy = () => {
           <h2>7. Contact Us</h2>
           <p>
             If you have any questions about this Privacy Policy or our data practices, you can
-            contact us through our{" "}
+            email us at{" "}
+            <a href="mailto:eduepic72@gmail.com" className="text-blue-600 hover:underline">
+              eduepic72@gmail.com
+            </a>{" "}
+            or contact us through our{" "}
             <a href="/contact" className="text-blue-600 hover:underline">
               Contact page
             </a>
