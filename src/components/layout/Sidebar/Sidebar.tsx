@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getCategoriesCached, getCategoryLabel } from "../../../services/categoryService";
 import { getBlogs, getTranslation } from "../../../services/blogService";
 import type { BlogPost, Category, SupportedLangCode } from "../../../types/blog";
+import { cleanTitle } from "../../../utils/extractHeadings";
 
 export const Sidebar = () => {
   const { t, i18n } = useTranslation();
@@ -59,7 +60,7 @@ export const Sidebar = () => {
                     {(blog.views || 0) > 1000 ? `${Math.round((blog.views || 0) / 1000)}k` : blog.views || 0}
                   </span>
                   <span className="text-sm font-medium text-slate-700 transition group-hover:text-indigo-600 dark:text-slate-200">
-                    {tr.title}
+                    {cleanTitle(tr.title)}
                   </span>
                 </Link>
               </li>

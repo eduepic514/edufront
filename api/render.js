@@ -210,7 +210,7 @@ const postListHtml = (posts) => {
     .map((b) => {
       const en = getEnglish(b);
       if (!en?.slug) return "";
-      return `<li><a href="/blog/${encodeURIComponent(en.slug)}">${escapeHtml(en.title)}</a>${
+      return `<li><a href="/blog/${encodeURIComponent(en.slug)}">${escapeHtml(cleanTitle(en.title))}</a>${
         en.excerpt ? `<p>${escapeHtml(en.excerpt)}</p>` : ""
       }</li>`;
     })
@@ -289,7 +289,7 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   const crumbs = [
     { name: "Blog", item: `${SITE_URL}/blog` },
     ...(categorySlug && categoryName ? [{ name: categoryName, item: `${SITE_URL}/category/${categorySlug}` }] : []),
-    { name: en.title, item: canonical },
+    { name: cleanTitle(en.title), item: canonical },
   ];
 
   const jsonLd = [
@@ -321,7 +321,7 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   }</nav>
 <h1>${escapeHtml(cleanTitle(en.title))}</h1>
 <p>By ${escapeHtml(authorName)}${dateText ? ` · <time datetime="${escapeHtml(published)}">${dateText}</time>` : ""}</p>
-${blog.featuredImage ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(en.title)}" />` : ""}
+${blog.featuredImage ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(cleanTitle(en.title))}" />` : ""}
 ${sanitizeHtml(demoteH1(en.content || ""))}
 </article>
 ${relatedHtml(en.slug || slug, related, latest)}
