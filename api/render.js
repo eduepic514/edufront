@@ -52,12 +52,14 @@ const STATIC_PAGES = {
       "Find scholarships and study abroad guides by country and degree level: Bachelor, Master, PhD and research internships.",
   },
   "/about": {
+    showEmail: true,
     title: "About EduEpic: Who We Are & How We Verify Information",
     h1: "About EduEpic",
     description:
       "EduEpic is run by Rashid Hussain from Multan, Pakistan. Learn how we research and verify every scholarship and study abroad guide from official sources.",
   },
   "/contact": {
+    showEmail: true,
     title: "Contact EduEpic",
     h1: "Contact Us",
     description:
@@ -69,6 +71,7 @@ const STATIC_PAGES = {
     description: "Answers to common questions about EduEpic, our scholarship guides and how to use the site.",
   },
   "/privacy": {
+    showEmail: true,
     title: "Privacy Policy | EduEpic",
     h1: "Privacy Policy",
     description:
@@ -393,7 +396,8 @@ export const buildStaticPage = (path, page, posts = [], cats = []) => {
   const body = `${navHtml}
 <main>
 <h1>${escapeHtml(page.h1)}</h1>
-<p>${escapeHtml(page.description)}</p>
+<p>${escapeHtml(page.description)}</p>${page.showEmail ? `
+<p>Email: <a href="mailto:eduepic72@gmail.com">eduepic72@gmail.com</a></p>` : ""}
 ${page.listPosts ? postListHtml(posts) : ""}
 ${page.listCategories ? categoryListHtml(cats) : ""}
 </main>`;
