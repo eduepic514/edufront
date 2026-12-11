@@ -479,7 +479,21 @@ export default async function handler(req, res) {
     }
 
     const page = STATIC_PAGES[path];
-    if (!page) return send(200, template, "public, max-age=0, s-maxage=60");
+    if (!page) {
+      // Unknown URL: return a real 404 (not a "soft 404" with status 200).
+      const notFound = {
+        head: buildHead({
+          title: `Page not found | ${SITE_NAME}`,
+          description: DEFAULT_DESCRIPTION,
+          canonical: SITE_URL + "/",
+          image: DEFAULT_IMAGE,
+          type: "website",
+          noIndex: true,
+        }),
+        body: `${navHtml}<main><h1>Page not found</h1><p><a href="/blog">Browse all guides</a></p></main>`,
+      };
+      return send(404, renderPage(template, notFound), "public, max-age=0, s-maxage=60");
+    }
     const posts = page.listPosts ? await getLatestPosts() : [];
     const cats = page.listCategories ? await getCategories() : [];
     return send(200, renderPage(template, buildStaticPage(path, page, posts, cats)));
