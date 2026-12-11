@@ -242,7 +242,7 @@ export const BlogDetails = () => {
   // Single-author site: generic account names fall back to the owner.
   const rawAuthor = blog.author?.name || "";
   const authorName =
-    rawAuthor && !/^(admin|unknown)$/i.test(rawAuthor.trim()) ? rawAuthor : SITE_CONFIG.owner;
+    rawAuthor && !/(admin|unknown)/i.test(rawAuthor.trim()) ? rawAuthor : SITE_CONFIG.owner;
 
   // Show "Updated" only when the post was edited at least a day after publishing.
   const updatedRaw = (blog as any).updatedAt || "";
