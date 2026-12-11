@@ -49,7 +49,7 @@ export const articleSchema = (blog: BlogPost, title: string, description: string
   author: {
     "@type": "Person",
     name:
-      blog.author?.name && !/^(admin|unknown)$/i.test(blog.author.name.trim())
+      blog.author?.name && !/(admin|unknown)/i.test(blog.author.name.trim())
         ? blog.author.name
         : SITE_CONFIG.owner,
     url: `${SITE_CONFIG.domain}/about`,

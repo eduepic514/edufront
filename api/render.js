@@ -287,7 +287,7 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   const modified = blog.updatedAt || published;
   // Single-author site: generic account names fall back to the owner.
   const rawAuthor = String(blog.author?.name || "").trim();
-  const authorName = rawAuthor && !/^(admin|unknown)$/i.test(rawAuthor) ? rawAuthor : SITE_OWNER;
+  const authorName = rawAuthor && !/(admin|unknown)/i.test(rawAuthor) ? rawAuthor : SITE_OWNER;
   const category = blog.category && typeof blog.category === "object" ? blog.category : null;
   const categoryName = categoryLabel(category);
   const categorySlug = blog.categorySlug || category?.slug;
