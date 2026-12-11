@@ -21,6 +21,7 @@ import embeddedShell from "./_shell.js";
 
 const SITE_URL = "https://www.eduepic.xyz";
 const SITE_NAME = "EduEpic";
+const SITE_OWNER = "Rashid Hussain";
 const API_BASE = (
   process.env.API_URL ||
   process.env.VITE_API_URL ||
@@ -284,7 +285,9 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   const image = absoluteUrl(blog.featuredImage);
   const published = blog.publishedAt || blog.createdAt;
   const modified = blog.updatedAt || published;
-  const authorName = blog.author?.name && blog.author.name !== "Unknown" ? blog.author.name : SITE_NAME;
+  // Single-author site: generic account names fall back to the owner.
+  const rawAuthor = String(blog.author?.name || "").trim();
+  const authorName = rawAuthor && !/^(admin|unknown)$/i.test(rawAuthor) ? rawAuthor : SITE_OWNER;
   const category = blog.category && typeof blog.category === "object" ? blog.category : null;
   const categoryName = categoryLabel(category);
   const categorySlug = blog.categorySlug || category?.slug;
@@ -304,7 +307,7 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
       image,
       datePublished: published,
       dateModified: modified,
-      author: { "@type": authorName === SITE_NAME ? "Organization" : "Person", name: authorName },
+      author: { "@type": "Person", name: authorName, url: `${SITE_URL}/about` },
       publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: DEFAULT_IMAGE } },
       mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     },
@@ -316,6 +319,9 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
   ];
 
   const dateText = published ? new Date(published).toISOString().slice(0, 10) : "";
+  const showUpdated =
+    published && modified && new Date(modified).getTime() - new Date(published).getTime() > 86400000;
+  const updatedText = showUpdated ? new Date(modified).toISOString().slice(0, 10) : "";
   const body = `${navHtml}
 <main>
 <article>
@@ -323,9 +329,16 @@ export const buildBlogPage = (blog, slug, related = [], latest = []) => {
     categorySlug && categoryName ? ` › <a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a>` : ""
   }</nav>
 <h1>${escapeHtml(cleanTitle(en.title))}</h1>
-<p>By ${escapeHtml(authorName)}${dateText ? ` · <time datetime="${escapeHtml(published)}">${dateText}</time>` : ""}</p>
+<p>By ${escapeHtml(authorName)}${dateText ? ` · <time datetime="${escapeHtml(published)}">${dateText}</time>` : ""}${
+    updatedText ? ` · Updated <time datetime="${escapeHtml(modified)}">${updatedText}</time>` : ""
+  }</p>
 ${blog.featuredImage ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(cleanTitle(en.title))}" />` : ""}
 ${sanitizeHtml(demoteH1(en.content || ""))}
+<aside aria-label="About the author"><p><strong>Written by ${escapeHtml(authorName)}</strong></p><p>${
+    authorName === SITE_OWNER
+      ? "Rashid runs EduEpic from Multan, Pakistan. Every guide is checked against the official university, embassy or government website before it is published."
+      : "Every EduEpic guide is checked against the official university, embassy or government website before it is published."
+  } Always confirm deadlines on the official site before you apply.</p><p><a href="/about">About EduEpic</a> · <a href="/contact">Report a correction</a></p></aside>
 </article>
 ${relatedHtml(en.slug || slug, related, latest)}
 </main>`;
