@@ -11,6 +11,7 @@ import { getCategoryBySlug, getCategoryLabel } from "../../services/categoryServ
 import { calculateReadingTime } from "../../utils/readingTime";
 import { extractHeadings, injectHeadingIds, demoteH1, cleanTitle } from "../../utils/extractHeadings";
 import { articleSchema, breadcrumbSchema } from "../../utils/seoSchemas";
+import { optimizeImage } from "../../utils/optimizeImage";
 import { SITE_CONFIG } from "../../constants/site";
 import type { SupportedLangCode, BlogPost, Category } from "../../types/blog";
 
@@ -108,8 +109,12 @@ export const BlogDetails = () => {
     return (
       <div className="mb-8 overflow-hidden rounded-2xl shadow-md">
         <img
-          src={src}
-          alt={translation?.title || "Blog image"}
+          src={optimizeImage(src, 1200)}
+          alt={cleanTitle(translation?.title || "Blog image")}
+          width={1200}
+          height={675}
+          fetchPriority="high"
+          decoding="async"
           className="aspect-video w-full object-cover"
           onError={(e) => {
             console.error("Image failed:", src);
@@ -395,14 +400,19 @@ export const BlogDetails = () => {
                         to={`/blog/${relTr.slug}`}
                         className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-800/50"
                       >
-                        <div
-                          className="aspect-[16/10] w-full bg-cover bg-center bg-gradient-to-br from-indigo-100 to-violet-100 transition duration-500 group-hover:scale-105"
-                          style={{
-                            backgroundImage: rel.featuredImage
-                              ? `url(${getMediaUrl(rel.featuredImage)})`
-                              : undefined,
-                          }}
-                        />
+                        <div className="aspect-[16/10] w-full bg-gradient-to-br from-indigo-100 to-violet-100">
+                          {rel.featuredImage && (
+                            <img
+                              src={optimizeImage(getMediaUrl(rel.featuredImage), 600)}
+                              alt={cleanTitle(relTr.title)}
+                              loading="lazy"
+                              decoding="async"
+                              width={600}
+                              height={375}
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                          )}
+                        </div>
                         <div className="p-5">
                           <h3 className="mb-2 text-lg font-bold text-slate-900 transition group-hover:text-indigo-600 dark:text-white">
                             {cleanTitle(relTr.title)}

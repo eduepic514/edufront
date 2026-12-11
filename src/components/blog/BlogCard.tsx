@@ -4,6 +4,7 @@ import { BlogPost, Category, SupportedLangCode } from "../../types/blog";
 import { getTranslation } from "../../services/blogService";
 import { calculateReadingTime } from "../../utils/readingTime";
 import { cleanTitle } from "../../utils/extractHeadings";
+import { optimizeImage } from "../../utils/optimizeImage";
 import { getCategoryLabel } from "../../services/categoryService";
 
 const API_ORIGIN = (
@@ -60,18 +61,19 @@ export const BlogCard = ({
         to={`/blog/${translation.slug}`}
         className={`block overflow-hidden ${featured ? "md:w-1/2" : ""}`}
       >
-        <div
-          className="aspect-[16/10] w-full bg-cover bg-center bg-gradient-to-br from-indigo-100 to-violet-100 transition duration-500 group-hover:scale-105 dark:from-slate-700 dark:to-slate-800"
-          style={
-            imageSrc
-              ? {
-                  backgroundImage: `url(${imageSrc})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : undefined
-          }
-        />
+        <div className="aspect-[16/10] w-full bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-slate-700 dark:to-slate-800">
+          {imageSrc && (
+            <img
+              src={optimizeImage(imageSrc, featured ? 900 : 600)}
+              alt={cleanTitle(translation.title)}
+              loading="lazy"
+              decoding="async"
+              width={featured ? 900 : 600}
+              height={featured ? 563 : 375}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          )}
+        </div>
       </Link>
 
       <div className={`flex flex-1 flex-col p-5 ${featured ? "md:p-7" : ""}`}>
