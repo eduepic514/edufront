@@ -239,9 +239,16 @@ export const BlogDetails = () => {
     ? new Date(rawDate).toLocaleDateString(lang)
     : "—";
 
+  // Single-author site: generic account names fall back to the owner.
+  const rawAuthor = blog.author?.name || "";
   const authorName =
-    blog.author?.name ||
-    (typeof (blog as any).author === "string" ? "Admin" : "Unknown");
+    rawAuthor && !/^(admin|unknown)$/i.test(rawAuthor.trim()) ? rawAuthor : SITE_CONFIG.owner;
+
+  // Show "Updated" only when the post was edited at least a day after publishing.
+  const updatedRaw = (blog as any).updatedAt || "";
+  const showUpdated =
+    rawDate && updatedRaw && new Date(updatedRaw).getTime() - new Date(rawDate).getTime() > 86400000;
+  const updatedLabel = showUpdated ? new Date(updatedRaw).toLocaleDateString(lang) : "";
 
   const videoUrl = blog.videoUrl || translation?.videoUrl || "";
 
@@ -298,6 +305,12 @@ export const BlogDetails = () => {
               <span>
                 {t("misc.publishedOn")} {dateLabel}
               </span>
+              {showUpdated && (
+                <>
+                  <span>•</span>
+                  <span>Updated {updatedLabel}</span>
+                </>
+              )}
               <span>•</span>
               <span>
                 {readingTime} {t("misc.minRead")}
@@ -343,6 +356,29 @@ export const BlogDetails = () => {
                 <span className="text-xs text-slate-400">No tags</span>
               )}
             </div>
+
+            <aside
+              aria-label="About the author"
+              className="mt-8 flex gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-600 dark:bg-slate-700">
+                {authorName.charAt(0).toUpperCase()}
+              </span>
+              <div className="text-sm text-slate-600 dark:text-slate-300">
+                <p className="font-semibold text-slate-900 dark:text-white">Written by {authorName}</p>
+                <p className="mt-1">
+                  {authorName === SITE_CONFIG.owner
+                    ? "Rashid runs EduEpic from Multan, Pakistan. Every guide is checked against the official university, embassy or government website before it is published."
+                    : "Every EduEpic guide is checked against the official university, embassy or government website before it is published."}{" "}
+                  Always confirm deadlines on the official site before you apply.
+                </p>
+                <p className="mt-2">
+                  <Link to="/about" className="text-indigo-600 hover:underline dark:text-indigo-400">About EduEpic</Link>
+                  {" · "}
+                  <Link to="/contact" className="text-indigo-600 hover:underline dark:text-indigo-400">Report a correction</Link>
+                </p>
+              </div>
+            </aside>
 
             {related.length > 0 && (
               <section className="mt-14">

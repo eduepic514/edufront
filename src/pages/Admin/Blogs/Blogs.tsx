@@ -26,6 +26,8 @@ export const Blogs = () => {
     title: "",
     slug: "",
     excerpt: "",
+    seoTitle: "",
+    seoDescription: "",
     content: "",
     categoryId: "",
     tags: "",
@@ -206,6 +208,8 @@ export const Blogs = () => {
       title: "",
       slug: "",
       excerpt: "",
+      seoTitle: "",
+      seoDescription: "",
       content: "",
       categoryId: "",
       tags: "",
@@ -276,8 +280,9 @@ export const Blogs = () => {
           slug: finalSlug,
           excerpt: formData.excerpt,
           content: formData.content,
-          metaTitle: formData.title,
-          metaDescription: formData.excerpt.substring(0, 160),
+          // Empty SEO fields fall back to the title / excerpt, as before.
+          metaTitle: formData.seoTitle.trim() || formData.title,
+          metaDescription: formData.seoDescription.trim() || formData.excerpt.substring(0, 160),
           seoKeywords: formData.tags.split(",").map((t: string) => t.trim()).filter(Boolean),
           videoUrl: formData.videoUrl || '',
         }
@@ -357,6 +362,13 @@ export const Blogs = () => {
       title: tr.title || '',
       slug: tr.slug || '',
       excerpt: tr.excerpt || '',
+      // Show stored SEO values only when they differ from the automatic
+      // fallback, so editing the title/excerpt keeps updating them.
+      seoTitle: tr.metaTitle && tr.metaTitle !== tr.title ? tr.metaTitle : '',
+      seoDescription:
+        tr.metaDescription && tr.metaDescription !== (tr.excerpt || '').substring(0, 160)
+          ? tr.metaDescription
+          : '',
       content: tr.content || '',
       categoryId: category?._id || category?.id || "",
       tags: blog.tags ? blog.tags.join(", ") : "",
@@ -548,6 +560,43 @@ export const Blogs = () => {
                   onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
                 />
+              </div>
+
+              {/* SEO title & meta description (optional) */}
+              <div className="grid gap-4 rounded-lg border border-dashed border-slate-300 p-4 dark:border-slate-700">
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    SEO Title (Google mein dikhne wala title, optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.seoTitle}
+                    placeholder={formData.title}
+                    onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+                  />
+                  <p className={`mt-1 text-xs ${(formData.seoTitle || formData.title).length > 50 ? "text-red-600" : "text-slate-500"}`}>
+                    {(formData.seoTitle || formData.title).length}/50 characters (" | EduEpic" khud lag jata hai){" "}
+                    {(formData.seoTitle || formData.title).length > 50 ? "(bohat lamba, Google kaat dega)" : ""}
+                    {!formData.seoTitle && " · khali chhorein to post ka title use hoga"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Meta Description (Google mein title ke neeche, optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.seoDescription}
+                    placeholder={formData.excerpt.substring(0, 160)}
+                    onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+                  />
+                  <p className={`mt-1 text-xs ${(formData.seoDescription || formData.excerpt.substring(0, 160)).length > 155 ? "text-red-600" : "text-slate-500"}`}>
+                    {formData.seoDescription.length || Math.min(formData.excerpt.length, 160)}/155 characters
+                    {!formData.seoDescription && " · khali chhorein to excerpt use hoga"}
+                  </p>
+                </div>
               </div>
 
               {/* Featured Image Upload - Link + File */}
