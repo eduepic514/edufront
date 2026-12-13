@@ -7,7 +7,11 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "https://api.eduepic.xyz/sitemap.xml"
+      "destination": "/api/sitemap?feed=sitemap"
+    },
+    {
+      "source": "/sitemap-pages.xml",
+      "destination": "/api/sitemap?feed=sitemap"
     },
     {
       "source": "/robots.txt",
@@ -15,7 +19,7 @@
     },
     {
       "source": "/rss.xml",
-      "destination": "https://api.eduepic.xyz/rss.xml"
+      "destination": "/api/sitemap?feed=rss"
     },
     {
       "source": "/blog/:slug",
