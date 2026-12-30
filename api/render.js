@@ -245,6 +245,26 @@ const buildHead = ({ title, description, canonical, image, type, jsonLd = [], no
   return tags.filter(Boolean).join("\n    ");
 };
 
+/**
+ * Embed the post the page was rendered from, so the React app can show it
+ * immediately instead of replacing the server HTML with a loader while it
+ * fetches the same post again (Google's renderer could see an empty page).
+ */
+export const blogDataScript = (slug, blog, related = []) => {
+  const stripContent = (b) => {
+    const copy = { ...b, translations: { ...(b?.translations || {}) } };
+    for (const [lng, tr] of Object.entries(copy.translations)) {
+      if (tr && typeof tr === "object") copy.translations[lng] = { ...tr, content: "" };
+    }
+    return copy;
+  };
+  const json = JSON.stringify({ slug, blog, related: related.map(stripContent) })
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  return `<script id="__EDUEPIC_BLOG__" type="application/json">${json}</script>`;
+};
+
 export const renderPage = (template, { head, body }) => {
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/i, "")
@@ -465,7 +485,9 @@ export default async function handler(req, res) {
         return send(404, renderPage(template, page), "public, max-age=0, s-maxage=60");
       }
       const latest = await getLatestPosts();
-      return send(200, renderPage(template, buildBlogPage(blog, slug, json?.data?.related || [], latest)));
+      const related = json?.data?.related || [];
+      const html = renderPage(template, buildBlogPage(blog, slug, related, latest));
+      return send(200, html.replace("</body>", () => `${blogDataScript(slug, blog, related)}\n</body>`));
     }
 
     const categorySlug = url.searchParams.get("category");

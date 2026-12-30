@@ -44,6 +44,43 @@ export const getBlogs = async (params: GetBlogsParams = {}): Promise<PaginatedRe
   }
 };
 
+const normalizeBlog = (b: any): BlogPost => ({
+  ...b,
+  id: b._id || b.id,
+  categorySlug: b.category?.slug || b.categorySlug,
+  author: b.author || { name: 'Unknown', avatar: '', bio: '' },
+});
+
+let initialBlogCache: { slug: string; blog: BlogPost; related: BlogPost[] } | null | undefined;
+
+/**
+ * The post the server already rendered into this page (see api/render.js),
+ * so the blog page can show it at once instead of fetching it again.
+ * Returns null when the page was not server-rendered for this slug.
+ */
+export const getInitialBlog = (slug: string): { blog: BlogPost; related: BlogPost[] } | null => {
+  if (initialBlogCache === undefined) {
+    initialBlogCache = null;
+    try {
+      const el = typeof document !== 'undefined' ? document.getElementById('__EDUEPIC_BLOG__') : null;
+      const data = el?.textContent ? JSON.parse(el.textContent) : null;
+      if (data?.slug && data.blog) {
+        initialBlogCache = {
+          slug: String(data.slug),
+          blog: normalizeBlog(data.blog),
+          related: Array.isArray(data.related)
+            ? data.related.filter((r: any) => (r?._id || r?.id) !== (data.blog._id || data.blog.id)).map(normalizeBlog)
+            : [],
+        };
+      }
+    } catch {
+      initialBlogCache = null;
+    }
+  }
+  if (!initialBlogCache || initialBlogCache.slug !== slug) return null;
+  return { blog: initialBlogCache.blog, related: initialBlogCache.related };
+};
+
 export const getBlogBySlug = async (slug: string): Promise<BlogPost | undefined> => {
   try {
     console.log(`🔍 Fetching blog with slug: ${slug}`);
