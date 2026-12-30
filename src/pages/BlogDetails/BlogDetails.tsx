@@ -6,7 +6,7 @@ import Breadcrumb from "../../components/common/Breadcrumb";
 import Loader from "../../components/common/Loader";
 import Sidebar from "../../components/layout/Sidebar/Sidebar";
 import TableOfContents from "../../components/blog/TableOfContents";
-import { getBlogBySlug, getRelatedBlogs, getTranslation } from "../../services/blogService";
+import { getBlogBySlug, getInitialBlog, getRelatedBlogs, getTranslation } from "../../services/blogService";
 import { getCategoryBySlug, getCategoryLabel } from "../../services/categoryService";
 import { calculateReadingTime } from "../../utils/readingTime";
 import { extractHeadings, injectHeadingIds, demoteH1, cleanTitle } from "../../utils/extractHeadings";
@@ -40,18 +40,21 @@ export const BlogDetails = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || "en") as SupportedLangCode;
 
-  const [blog, setBlog] = useState<BlogPost | null>(null);
-  const [related, setRelated] = useState<BlogPost[]>([]);
+  // Server-rendered post for this slug, if any: show it at once (no loader).
+  const initial = getInitialBlog(slug);
+  const [blog, setBlog] = useState<BlogPost | null>(initial?.blog ?? null);
+  const [related, setRelated] = useState<BlogPost[]>(initial?.related ?? []);
   const [category, setCategory] = useState<Category | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchBlog = async () => {
-      setLoading(true);
+      const preloaded = getInitialBlog(slug);
+      if (!preloaded) setLoading(true);
       setError(null);
       try {
-        const blogData = await getBlogBySlug(slug);
+        const blogData = preloaded?.blog ?? (await getBlogBySlug(slug));
         if (!blogData) {
           setError("Blog not found");
           return;
@@ -72,7 +75,9 @@ export const BlogDetails = () => {
         }
 
         try {
-          const relatedData = await getRelatedBlogs(blogData, 3);
+          const relatedData = preloaded?.related.length
+            ? preloaded.related
+            : await getRelatedBlogs(blogData, 3);
           setRelated(relatedData);
         } catch {
           /* ignore */
