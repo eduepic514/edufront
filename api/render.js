@@ -283,15 +283,35 @@ const organizationSchema = {
 };
 
 /** Related posts first, then latest posts, without the current one: internal links for crawlers. */
-const relatedHtml = (currentSlug, related, latest) => {
+/** Small stable hash, so each post starts the list at a different place. */
+const hashString = (str) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+};
+
+/**
+ * Related guides: the API's related posts first, then other posts (same
+ * category first), rotated per post so older guides also get links instead
+ * of every page linking to the same newest posts.
+ */
+export const relatedHtml = (currentSlug, related, latest, max = 8) => {
   const seen = new Set([currentSlug]);
   const pick = [];
-  for (const b of [...related, ...latest]) {
+  const add = (b) => {
     const s = getEnglish(b)?.slug;
-    if (!s || seen.has(s)) continue;
+    if (!s || seen.has(s) || pick.length >= max) return;
     seen.add(s);
     pick.push(b);
-    if (pick.length >= 6) break;
+  };
+  related.forEach(add);
+  const pool = latest.filter((b) => {
+    const s = getEnglish(b)?.slug;
+    return s && !seen.has(s);
+  });
+  if (pool.length) {
+    const start = hashString(String(currentSlug)) % pool.length;
+    [...pool.slice(start), ...pool.slice(0, start)].forEach(add);
   }
   return pick.length ? `<section><h2>Related guides</h2>${postListHtml(pick)}</section>` : "";
 };
@@ -443,7 +463,9 @@ ${page.listCategories ? categoryListHtml(cats) : ""}
 export default async function handler(req, res) {
   const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
   const url = new URL(req.url, `${proto}://${req.headers.host || "www.eduepic.xyz"}`);
-  const slug = url.searchParams.get("slug");
+  // A category URL must never be treated as a blog slug (Vercel also passes
+  // the rewrite's named path parameter as a query parameter).
+  const slug = url.searchParams.get("category") ? null : url.searchParams.get("slug");
   const rawPath = url.searchParams.get("path") || "/";
   const path = rawPath === "/" ? "/" : `/${rawPath.replace(/^\/+|\/+$/g, "")}`;
 
@@ -484,7 +506,9 @@ export default async function handler(req, res) {
         };
         return send(404, renderPage(template, page), "public, max-age=0, s-maxage=60");
       }
-      const latest = await getLatestPosts();
+      const blogCategory = blog.categorySlug || blog.category?.slug;
+      let latest = blogCategory ? await getLatestPosts(`&category=${encodeURIComponent(blogCategory)}`) : [];
+      if (latest.length < 8) latest = [...latest, ...(await getLatestPosts())];
       const related = json?.data?.related || [];
       const html = renderPage(template, buildBlogPage(blog, slug, related, latest));
       return send(200, html.replace("</body>", () => `${blogDataScript(slug, blog, related)}\n</body>`));
